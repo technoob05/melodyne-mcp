@@ -1,10 +1,29 @@
-# melodyne-mcp
+<p align="center"><img src="assets/banner.svg" width="100%" alt="melodyne-mcp: a small robot stands backstage and pulls one note up by a rope. Your agent moves one note. Your mouse stays yours."></p>
 
-**Let your AI agent move one note in Melodyne while you keep working.**
+<p align="center">
+  <a href="https://github.com/technoob05/melodyne-mcp/actions/workflows/tests.yml"><img src="https://github.com/technoob05/melodyne-mcp/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+  <a href="https://github.com/technoob05/melodyne-mcp/releases"><img src="https://img.shields.io/github/v/release/technoob05/melodyne-mcp?color=ff4f9a" alt="release"></a>
+  <img src="https://img.shields.io/badge/macOS-Melodyne%205-46265c" alt="macOS with Melodyne 5">
+  <img src="https://img.shields.io/badge/python%20packages-none-2fb3a6" alt="no Python packages to install">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2a1230" alt="MIT licence"></a>
+</p>
 
-![One melody note raised from A5 to B5 inside a full mix](note.png)
+<p align="center">
+  <a href="#set-up">Set up</a> · <a href="#tools">Tools</a> · <a href="#what-we-checked">What we checked</a> · <a href="#limits">Limits</a>
+</p>
 
-You ask Claude to raise one note. It opens the song, finds the note, drags it and exports the file. Melodyne stays in the background: your mouse, your keyboard and the app you are using are left alone.
+**Ask Claude to raise one note. It opens the song in Melodyne, finds the note, drags it and exports a new file, while you keep working in another app.**
+
+Melodyne stays in the background. Your mouse, your keyboard and the window in front are left alone.
+
+<p align="center"><img src="assets/drag.gif" width="760" alt="A real recording, slowed down: one note in Melodyne moves from A5 up to B5 while the notes around it stay"></p>
+
+<p align="center"><sub>A real run, slowed down. The note goes from A5 to B5. The whole job took about 40 seconds.</sub></p>
+
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/technoob05/melodyne-mcp@media/melodyne-mcp-film-1.mp4"><img src="assets/film.jpg" width="80%" alt="Watch the film: a robot backstage pulls one note up by a rope"></a><br>
+<b><a href="https://cdn.jsdelivr.net/gh/technoob05/melodyne-mcp@media/melodyne-mcp-film-1.mp4">Watch the 69 second film</a></b>, with sound: you hear the song before and after. The voice is made with AI.</p>
+
+<p align="center"><img src="assets/steps.svg" width="100%" alt="1. You ask in words. 2. It pulls the note, out of sight. 3. You get a new file."></p>
 
 ## Set up
 
@@ -46,6 +65,7 @@ We also used it to test Melodyne on six notes inside a full band. It showed two 
 - Export passes through your Documents folder, then moves the file to the path you gave.
 - The agent reads pitches from the picture. Check the note name in the toolbar before you export.
 - It does not activate Melodyne or change your license.
+- When the trial opens as the small player edition, notes cannot be split. In Melodyne, open Help > License, choose Change editions and select Melodyne 5 studio.
 
 ## Thanks
 
