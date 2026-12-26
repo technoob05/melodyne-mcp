@@ -16,12 +16,10 @@
 
 Melodyne stays in the background. Your mouse, your keyboard and the window in front are left alone.
 
-<p align="center"><img src="assets/drag.gif" width="760" alt="A real recording, slowed down: one note in Melodyne moves from A5 up to B5 while the notes around it stay"></p>
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/technoob05/melodyne-mcp@media/melodyne-mcp-cut-1.mp4"><img src="assets/demo.gif" width="100%" alt="You type: raise this A to a B. The note is found in Melodyne, played before, dragged up, and played after. Your mouse stays yours."></a></p>
 
-<p align="center"><sub>A real run, slowed down. The note goes from A5 to B5. The whole job took about 40 seconds.</sub></p>
-
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/technoob05/melodyne-mcp@media/melodyne-mcp-film-1.mp4"><img src="assets/film.jpg" width="80%" alt="Watch the film: a robot backstage pulls one note up by a rope"></a><br>
-<b><a href="https://cdn.jsdelivr.net/gh/technoob05/melodyne-mcp@media/melodyne-mcp-film-1.mp4">Watch the 69 second film</a></b>, with sound: you hear the song before and after. The voice is made with AI.</p>
+<p align="center"><b><a href="https://cdn.jsdelivr.net/gh/technoob05/melodyne-mcp@media/melodyne-mcp-cut-1.mp4">Hear it: 13 seconds, sound on</a></b> · <a href="https://cdn.jsdelivr.net/gh/technoob05/melodyne-mcp@media/melodyne-mcp-film-1.mp4">The full story, 69 seconds</a><br>
+<sub>Recorded from a real run and cut short. The whole job took about 40 seconds. The voice in the long film is made with AI.</sub></p>
 
 <p align="center"><img src="assets/steps.svg" width="100%" alt="1. You ask in words. 2. It pulls the note, out of sight. 3. You get a new file."></p>
 
