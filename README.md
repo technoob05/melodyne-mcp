@@ -12,9 +12,9 @@
   <a href="#set-up">Set up</a> · <a href="#tools">Tools</a> · <a href="#what-we-checked">What we checked</a> · <a href="#limits">Limits</a>
 </p>
 
-**Ask Claude to raise one note. It opens the song in Melodyne, finds the note, drags it and exports a new file, while you keep working in another app.**
+**Ask Claude to raise one note. It opens the song in Melodyne, finds the note if Melodyne shows it, drags it, checks the new pitch and exports a new file, while you keep working in another app.**
 
-Melodyne stays in the background. Your mouse, your keyboard and the window in front are left alone.
+Melodyne stays in the background. Clicks and keys go to Melodyne only, so your mouse, your keyboard and the window in front stay yours. We tested this with Chrome and VS Code in front.
 
 <p align="center"><a href="https://cdn.jsdelivr.net/gh/technoob05/melodyne-mcp@media/melodyne-mcp-cut-1.mp4"><img src="assets/demo.gif" width="100%" alt="You type: raise this A to a B. The note is found in Melodyne, played before, dragged up, and played after. Your mouse stays yours."></a></p>
 
@@ -25,7 +25,7 @@ Melodyne stays in the background. Your mouse, your keyboard and the window in fr
 
 ## Set up
 
-You need a Mac, Python 3.10 or newer, Xcode command line tools, and your own copy of Melodyne 5. The free 30-day trial works.
+You need a Mac, Python 3.10 or newer, Xcode command line tools, and your own copy of Melodyne 5. We tested it with the free 30-day trial in the Studio edition.
 
 ```bash
 git clone https://github.com/technoob05/melodyne-mcp
@@ -54,7 +54,7 @@ In System Settings > Privacy & Security, allow Accessibility and Screen Recordin
 
 One Mac, macOS 26.5.2, Melodyne 5.4.2 Studio trial, 26 December 2026. We made the same edit twice, and the two exported files matched closely: the difference was 85.8 dB below the music. Chrome or VS Code stayed in front the whole time.
 
-We also used it to test Melodyne on six notes inside a full band. It showed two of them as separate notes. The numbers are in [note-edit-bench](https://github.com/technoob05/note-edit-bench).
+We also used it to test Melodyne on six melody notes inside a full band. It showed two of them as separate notes. The numbers are in [note-edit-bench](https://github.com/technoob05/note-edit-bench).
 
 ## Limits
 
@@ -67,6 +67,6 @@ We also used it to test Melodyne on six notes inside a full band. It showed two 
 
 ## Thanks
 
-The background control follows ideas from [Cua Driver](https://github.com/trycua/cua/tree/main/libs/cua-driver), [yabai](https://github.com/koekeishiya/yabai) and [AltTab](https://github.com/lwouis/alt-tab-macos). If you want to control any Mac app, use Cua Driver. We searched GitHub and the web on 26 December 2026 and did not find another MCP server for Melodyne.
+The background control follows ideas from [Cua Driver](https://github.com/trycua/cua/tree/main/libs/cua-driver), [yabai](https://github.com/koekeishiya/yabai) and [AltTab](https://github.com/lwouis/alt-tab-macos). For other Mac apps, look at Cua Driver. We searched GitHub and the web on 26 December 2026 and did not find another MCP server for Melodyne.
 
 This project is not connected to Celemony. Melodyne is their trademark. MIT license.
