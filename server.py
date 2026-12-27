@@ -1,4 +1,4 @@
-import base64, json, os, pathlib, shutil, subprocess, sys, tempfile, time
+import base64, json, math, os, pathlib, shutil, subprocess, sys, tempfile, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 MEL = HERE / "mel"
@@ -121,21 +121,88 @@ def call(name, args):
 
 
 def reply(m):
-    k, p = m.get("method"), m.get("params") or {}
+    k, p = m["method"], m.get("params", {})
     if k == "initialize":
         return {"protocolVersion": p.get("protocolVersion", "2025-06-18"), "capabilities": {"tools": {}}, "serverInfo": {"name": "melodyne", "version": "0.1.0"}}
+    if k == "ping":
+        return {}
     if k == "tools/list":
-        return {"tools": [{"name": n, "description": d, "inputSchema": {"type": "object", "properties": a, "required": list(a)}} for n, (_, d, a) in TOOLS.items()]}
+        return {"tools": [{"name": n, "description": d, "inputSchema": {"type": "object", "properties": a, "required": list(a), "additionalProperties": False}} for n, (_, d, a) in TOOLS.items()]}
     if k == "tools/call":
         try:
-            return {"content": call(p["name"], p.get("arguments") or {})}
+            return {"content": call(p["name"], p.get("arguments", {}))}
         except Exception as e:
             return {"content": [{"type": "text", "text": f"{type(e).__name__}: {e}"}], "isError": True}
-    return {}
 
 
-for line in sys.stdin:
-    if line.strip():
-        m = json.loads(line)
-        if "id" in m:
-            print(json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": reply(m)}), flush=True)
+def error(request_id, code, message):
+    return {"jsonrpc": "2.0", "id": request_id, "error": {"code": code, "message": message}}
+
+
+def valid_arguments(name, args):
+    if not isinstance(name, str) or name not in TOOLS or not isinstance(args, dict):
+        return False
+    properties = TOOLS[name][2]
+    if args.keys() != properties.keys():
+        return False
+    for key, schema in properties.items():
+        value = args[key]
+        if schema["type"] == "string" and not isinstance(value, str):
+            return False
+        if schema["type"] == "number" and (type(value) not in (int, float)
+                                             or (type(value) is float and not math.isfinite(value))):
+            return False
+        if "enum" in schema and value not in schema["enum"]:
+            return False
+    return True
+
+
+def handle_message(m):
+    if (not isinstance(m, dict) or m.get("jsonrpc") != "2.0"
+            or not isinstance(m.get("method"), str) or not m["method"]
+            or ("id" in m and m["id"] is not None and type(m["id"]) not in (str, int, float))
+            or (type(m.get("id")) is float and not math.isfinite(m["id"]))):
+        return error(None, -32600, "Invalid Request")
+    # Notifications never receive a reply and never start a tool call.
+    if "id" not in m:
+        return None
+    request_id, method = m["id"], m["method"]
+    if method not in ("initialize", "ping", "tools/list", "tools/call"):
+        return error(request_id, -32601, "Method not found")
+    params = m.get("params", {})
+    if not isinstance(params, dict):
+        return error(request_id, -32602, "Invalid params")
+    if method == "initialize" and not isinstance(params.get("protocolVersion", "2025-06-18"), str):
+        return error(request_id, -32602, "Invalid params")
+    if method == "tools/call" and not valid_arguments(params.get("name"), params.get("arguments", {})):
+        return error(request_id, -32602, "Invalid tool name or arguments")
+    return {"jsonrpc": "2.0", "id": request_id, "result": reply(m)}
+
+
+def reject_constant(value):
+    raise ValueError("non-JSON number")
+
+
+def finite_float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("non-finite JSON number")
+    return number
+
+
+def main():
+    for line in sys.stdin:
+        if not line.strip():
+            continue
+        try:
+            message = json.loads(line, parse_constant=reject_constant, parse_float=finite_float)
+        except ValueError:
+            response = error(None, -32700, "Parse error")
+        else:
+            response = handle_message(message)
+        if response is not None:
+            print(json.dumps(response), flush=True)
+
+
+if __name__ == "__main__":
+    main()
