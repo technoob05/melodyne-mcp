@@ -10,6 +10,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Protocol unit tests (no app access)
+        run: python3 -m unittest -v test_protocol.py
       - run: swiftc -O mel.swift -o mel
       - name: The server starts and lists its tools
         run: |
