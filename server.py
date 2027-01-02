@@ -190,13 +190,23 @@ def finite_float(value):
     return number
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
 def main():
     for line in sys.stdin:
         if not line.strip():
             continue
         try:
-            message = json.loads(line, parse_constant=reject_constant, parse_float=finite_float)
-        except ValueError:
+            message = json.loads(line, parse_constant=reject_constant, parse_float=finite_float,
+                                 object_pairs_hook=unique_object)
+        except (ValueError, RecursionError):
             response = error(None, -32700, "Parse error")
         else:
             response = handle_message(message)

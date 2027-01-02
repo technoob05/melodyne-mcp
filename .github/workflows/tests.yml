@@ -17,3 +17,19 @@ jobs:
         run: |
           printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | python3 server.py > out.txt
           for tool in status open_audio set_algorithm look click drag undo export; do grep -q "\"$tool\"" out.txt || { echo "missing: $tool"; exit 1; }; done
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LEAN: lean-4.35.0-linux
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compile the finite protocol routing model
+        shell: bash
+        run: |
+          curl -sSfLO https://github.com/leanprover/lean4/releases/download/v4.35.0/$LEAN.tar.zst
+          echo "7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d  $LEAN.tar.zst" | sha256sum -c
+          tar --zstd -xf $LEAN.tar.zst
+          ./$LEAN/bin/lean proofs/Protocol.lean | tee proof.log
+          if grep -E "sorryAx|error|warning" proof.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms|does not depend on any axioms' proof.log)" = 4

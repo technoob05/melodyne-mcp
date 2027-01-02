@@ -1,3 +1,6 @@
+import contextlib
+import io
+import itertools
 import json
 import subprocess
 import sys
@@ -43,6 +46,71 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(responses[8]["result"], {})
         self.assertIn("protocolVersion", responses[9]["result"])
         self.assertIn("tools", responses[10]["result"])
+
+    def test_ambiguous_or_excessively_nested_json_cannot_stop_stdio(self):
+        # Synthetic ping requests only. Duplicate keys at either level are
+        # ambiguous, and a too-deep value exceeds the decoder recursion limit.
+        lines = [
+            '{"jsonrpc":"2.0","id":1,"method":"ping","method":"ping"}',
+            '{"jsonrpc":"2.0","id":2,"method":"ping","params":{"x":1,"x":2}}',
+            "[" * 10000 + "0" + "]" * 10000,
+            json.dumps(req(3, "ping")),
+        ]
+        proc = subprocess.run([sys.executable, str(Path(server.__file__))],
+                              input="\n".join(lines) + "\n", capture_output=True,
+                              text=True, timeout=10)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        responses = [json.loads(line) for line in proc.stdout.splitlines()]
+        self.assertEqual(len(responses), 4)
+        for response in responses[:2]:
+            self.assertIsNone(response["id"])
+            self.assertEqual(response["error"]["code"], -32700)
+        # Runtime-specific JSON depth limits may allow the array to decode;
+        # it is still not a valid request, and the next line must be served.
+        self.assertIsNone(responses[2]["id"])
+        self.assertIn(responses[2]["error"]["code"], (-32700, -32600))
+        self.assertEqual(responses[3], {"jsonrpc": "2.0", "id": 3, "result": {}})
+
+    def test_finite_routing_model_matches_stdio_and_mock_dispatch(self):
+        # The six flags correspond to the finite Lean routing model. All 64
+        # combinations enter main() through synthetic stdin, with a fake tool.
+        fake = Mock(return_value="safe mock")
+        with patch.dict(server.TOOLS, {"fake": (fake, "mock only", {"x": {"type": "number"}})}):
+            for parsed, envelope, has_id, known, params, valid in itertools.product((False, True), repeat=6):
+                with self.subTest(parsed=parsed, envelope=envelope, has_id=has_id,
+                                  known=known, params=params, valid=valid):
+                    message = {"jsonrpc": "2.0" if envelope else "1.0",
+                               "method": "tools/call" if known else "missing",
+                               "params": {"name": "fake", "arguments": {"x": 3 if valid else True}}
+                                         if params else []}
+                    if has_id:
+                        message["id"] = 7
+                    raw = json.dumps(message) if parsed else "{not-json"
+                    # Independent priority table for expected routing.
+                    if not parsed:
+                        code = -32700
+                    elif not envelope:
+                        code = -32600
+                    elif not has_id:
+                        code = "silent"
+                    elif not known:
+                        code = -32601
+                    elif not params or not valid:
+                        code = -32602
+                    else:
+                        code = "dispatch"
+                    fake.reset_mock()
+                    out = io.StringIO()
+                    with patch.object(sys, "stdin", io.StringIO(raw + "\n")), contextlib.redirect_stdout(out):
+                        server.main()
+                    self.assertEqual(fake.call_count, int(code == "dispatch"))
+                    if code == "silent":
+                        self.assertEqual(out.getvalue(), "")
+                    elif code == "dispatch":
+                        self.assertEqual(json.loads(out.getvalue())["result"]["content"],
+                                         [{"type": "text", "text": "safe mock"}])
+                    else:
+                        self.assertEqual(json.loads(out.getvalue())["error"]["code"], code)
 
     def test_invalid_tool_args_never_invoke_mock(self):
         mock = Mock(return_value="safe mock")
